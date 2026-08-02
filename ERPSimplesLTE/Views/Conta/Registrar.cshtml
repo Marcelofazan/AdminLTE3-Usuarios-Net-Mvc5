@@ -1,0 +1,231 @@
+﻿@model ERPSimplesLTE.Models.Usuario
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Registrar</title>
+
+    <!-- Google Font: Source Sans Pro -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="../adminlte/plugins/fontawesome-free/css/all.min.css">
+    <!-- icheck bootstrap -->
+    <link rel="stylesheet" href="../adminlte/plugins/icheck-bootstrap/icheck-bootstrap.min.css">
+    <!-- Theme style -->
+    <link rel="stylesheet" href="../adminlte/css/adminlte.min.css">
+    <!-- SweetAlert2 -->
+    <link rel="stylesheet" href="../adminlte/plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css">
+    <!-- Toastr -->
+    <link rel="stylesheet" href="../adminlte/plugins/toastr/toastr.min.css">
+
+</head>
+<body class="hold-transition register-page">
+    @if (!string.IsNullOrEmpty(ViewBag.RetornoEmailJaCadastrado))
+    {
+        <script type="text/javascript">
+            document.addEventListener("DOMContentLoaded", function() {
+                var campoSenha = document.getElementById('senhaconfirmar');
+
+                alert("@ViewBag.RetornoEmailJaCadastrado");
+
+                if (campoSenha) {
+                    campoSenha.focus();
+                    campoSenha.style.background = "#ff6961";
+                }
+            });
+        </script>
+    }
+    else
+    {
+        <script type="text/javascript">
+            document.addEventListener("DOMContentLoaded", function () {
+                var campoSenha = document.getElementById('senhaconfirmar');
+                if (campoSenha) {
+                    campoSenha.style.background = "#ffffff";
+                }
+            });
+        </script>
+    }
+
+    @if (!string.IsNullOrEmpty(ViewBag.RetornoComparaSenha))
+    {
+        <script type="text/javascript">
+            alert("@ViewBag.RetornoComparaSenha");
+        </script>
+    }
+
+    <div class="register-box">
+        <div class="card card-outline card-primary">
+            <div class="card-header text-center">
+                <a href="#" class="h1"><b>Admin</b>LTE</a>
+            </div>
+            <div class="card-body">
+                <p class="login-box-msg">Registro novo usuário</p>
+
+                <form name="frmpadrao" action="~/Conta/Registrar" method="post" onsubmit="javascript: return validaCampos();" novalidate>
+                    <div class="input-group mb-3">
+                        <input type="text" class="form-control" placeholder="Digite o nome completo" name="nome" id="nome" size="80" maxlength="80">
+                        <input type="hidden" name="situacao" id="situacao" value="">
+                        <div class="input-group-append">
+                            <div class="input-group-text">
+                                <span class="fas fa-user"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-group mb-3">
+                        <input type="email" class="form-control" placeholder="Digite seu email" name="email" id="email" size="120" maxlength="120">
+                        <div class="input-group-append">
+                            <div class="input-group-text">
+                                <span class="fas fa-envelope"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-group mb-3">
+                        <input type="password" class="form-control" placeholder="Digite sua senha" name="senha" id="senha" size="12" minlength="6" maxlength="12">
+                        <div class="input-group-append">
+                            <div class="input-group-text">
+                                <span class="fas fa-lock"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-group mb-3">
+                        <input type="password" class="form-control" placeholder="Digite novamente a senha" name="senhaconfirmar" id="senhaconfirmar" size="12" minlength="6" maxlength="12">
+                        <div class="input-group-append">
+                            <div class="input-group-text">
+                                <span class="fas fa-lock"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-8">
+                            <div class="icheck-primary">
+                                <input type="checkbox" id="agreeTerms" name="terms" value="agree">
+                                <label for="agreeTerms">
+                                    Eu concordo com os <a href="#">Termos</a>
+                                </label>
+                            </div>
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-4">
+                            <button type="submit" id="btnRegistrar" name="btnRegistrar" class="btn btn-primary btn-block">Registrar</button>
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                </form>
+
+                <div class="social-auth-links text-center">
+                    <a href="#" class="btn btn-block btn-primary">
+                        <i class="fab fa-facebook mr-2"></i>
+                        Sign up using Facebook
+                    </a>
+                    <a href="#" class="btn btn-block btn-danger">
+                        <i class="fab fa-google-plus mr-2"></i>
+                        Sign up using Google+
+                    </a>
+                </div>
+                <a href="@Url.Action("Login", "Conta")" class="nav-link active">Eu já tenho uma conta</a>
+            </div>
+            <!-- /.form-box -->
+        </div><!-- /.card -->
+    </div>
+
+
+    <!-- jQuery -->
+    <script src="../adminlte/plugins/jquery/jquery.min.js"></script>
+    <!-- Bootstrap 4 -->
+    <script src="../adminlte/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <!-- AdminLTE App -->
+    <script src="../adminlte/js/adminlte.min.js"></script>
+    <!-- bs-custom-file-input -->
+    <script src="../adminlte/plugins/bs-custom-file-input/bs-custom-file-input.min.js"></script>
+    <!-- SweetAlert2 -->
+    <script src="../adminlte/plugins/sweetalert2/sweetalert2.min.js"></script>
+    <!-- Toastr -->
+    <script src="../adminlte/plugins/toastr/toastr.min.js"></script>
+    <!-- FuncoesJS-->
+    <script src="../Scripts/FuncoesJS.js"></script>
+
+    <script type="text/javascript">
+        debugger
+
+        $(document).ready(function () {
+            debugger
+
+            document.getElementById("nome").focus();
+            $('#nome').on('change', function () { limparTodosOsBackgrounds(); });
+            $('#email').on('change', function () { limparTodosOsBackgrounds(); return false; });
+            $('#senha').on('change', function () { limparTodosOsBackgrounds(); });
+            $('#senhaconfirmar').on('change', function () { limparTodosOsBackgrounds(); });
+
+        });
+
+        function limparTodosOsBackgrounds() {
+            validaCampos();
+            document.querySelectorAll('*').forEach(objeto => {
+                objeto.style.backgroundColor = "";
+            });
+        }
+
+        function validaCampos() {
+
+            validaCheck();
+
+            var vSenha = $("#senha").val();
+            var vSenhaConfirmar = $("#senhaconfirmar").val();
+            var Ok = false;
+            var erros = []; 
+
+            if (document.getElementById("nome").value == "") {
+                erros.push('Preencha o campo nome.');
+                document.getElementById('nome').style.background = "#ffc107";
+                Ok = true;
+            }
+
+            if (document.getElementById("email").value.length < 8) {
+                erros.push('Preencha o campo email corretamente.');
+                document.getElementById('email').style.background = "#ffc107";
+                Ok = true;
+            }
+
+            if (document.getElementById("senha").value.length < 4) {
+                erros.push('A senha deve ter entre 6 e 12 caracteres');
+                document.getElementById('senha').style.background = "#ffc107";
+                Ok = true;
+            }
+
+            if (document.getElementById("senhaconfirmar").value.length < 4) {
+                erros.push('A senha deve ter entre 6 e 12 caracteres.');
+                document.getElementById('senhaconfirmar').style.background = "#ffc107";
+                Ok = true;
+            }
+            else {
+                if (vSenha != vSenhaConfirmar) {
+                    erros.push('As senhas são diferentes.');
+                    document.getElementById('senhaconfirmar').style.background = "#dc3545";
+                    Ok = true;
+                }
+            }
+
+            if (Ok == true) {
+                if (erros.length > 0) {
+                    const textoErros = erros.join('; ');
+                    console.log(textoErros);
+                    return false;
+                }
+            } else { }
+        }
+
+        function validaCheck() {
+            // Necessario para não vir valor " On " ligado no checkbox ao selecionar
+            var isChecked = $('#supervisor').is(':checked');
+            if (isChecked) { $('#supervisor').val("true"); } else { $('#supervisor').val("false"); }
+        }
+
+    </script>
+</body>
+</html>

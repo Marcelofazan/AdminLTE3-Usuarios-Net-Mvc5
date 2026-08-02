@@ -1,0 +1,188 @@
+﻿@model  IEnumerable<ERPSimplesLTE.Models.Usuario>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1><a href="@Url.Action("Formulario","Conta", new { Id = 0 })" class="btn btn-sm btn btn-secondary">Novo Usuário</a></h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a href="#">Home</a></li>
+                    <li class="breadcrumb-item active">DataTables</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Usuarios</h3>
+                    </div>
+
+                    <!-- /.card-header -->
+                    <div class="card-body">
+                        <table id="example2" class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Email:</th>
+                                    <th>Nome:</th>
+                                    <th>Login:</th>
+                                    <th>Celular:</th>
+                                    <th>Ultimo Login:</th>
+                                    <th>Data Cadastro:</th>
+
+
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{ var x = 0;}
+                                @foreach (var item in Model)
+                                {
+                                    x++;
+                                <tr>
+                                    <td>@item.Email</td>
+                                    <td>@item.Nome</td>
+                                    <td>@item.Login</td>
+                                    <td>@item.Celular</td>
+                                    <td>@item.UltimoLogin</td>
+                                    <td>@item.DataCadastro</td>
+
+                                    <td>
+                                        <a href="@Url.Action("Formulario", "Conta", new { Id = item.Id })" class="btn btn-info fa fa-edit"></a>
+                                        <button data-toggle="modal" data-target="#modal-danger" class="btn btn-danger delete fas fa-trash" data-id="@item.Id"></button>
+                                    </td>
+                                </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- /.card-body -->
+                </div>
+                <!-- /.card -->
+            </div>
+            <!-- /.col -->
+        </div>
+        <!-- /.row -->
+    </div>
+    <!-- /.container-fluid -->
+</section>
+<!-- /.content -->
+
+<div class="modal fade " id="modal-danger">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content bg-danger">
+            <div class="modal-header">
+                <h4 class="modal-title">Excluir Registro</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Deseja realmente excluir esse registro ?</p>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-outline-light" data-dismiss="modal" value="cancel" >Cancelar</button>
+                <button type="button" class="btn btn-outline-light" id="BtnDelete" name="BtnDelete" >Confirmar</button>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- /.modal -->
+
+
+@section scripts{
+    <script type="text/javascript">
+        debugger
+
+        // Armazena o ID globalmente para evitar acúmulo de eventos de clique
+        let idParaDeletar = null;
+        let estaDeletando = false; // Trava global simples
+
+        // Abre o modal e guarda o ID do item selecionado
+        $(document).off('click', '.delete').on('click', '.delete', function (e) {
+            e.preventDefault(); // Garante que nenhum comportamento padrão ocorra
+            idParaDeletar = $(this).attr("data-id");
+            $('#modal-danger').modal('show'); // Garante a abertura do modal
+        });
+
+        // Evento de clique do botão de confirmação (registrado apenas uma vez)
+        $('#modal-danger').find('.modal-footer #BtnDelete').on('click', async function () {
+            if (!idParaDeletar) return;
+
+            // Se sua função Deletar for assíncrona, use await
+            var vDeletar = await Deletar(idParaDeletar);
+
+            // Comparação correta usando ===
+            if (vDeletar === true) {
+                location.reload();
+            } else {
+                alert('Erro ao deletar o registro.');
+                return false;
+            }
+        });
+
+
+        $(function () {
+            $('#example2').DataTable({
+                "responsive": true,
+                "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"],
+                "paging": true,
+                "lengthChange": true,
+                "searching": true,
+                "ordering": true,
+                "info": true,
+                "autoWidth": false,
+                "responsive": true,
+            }).buttons().container().appendTo('#example2_wrapper .col-md-6:eq(0)');
+        });
+
+
+         async function Deletar(vid) {
+            if (estaDeletando) return false; // Bloqueia se já tiver uma execução em andamento
+            estaDeletando = true;
+
+            const url = '@Url.Content("~/Conta/Excluir")';
+            const formData = new FormData();
+            formData.append('Id', vid);
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Erro na requisição: ${response.statusText}`);
+                }
+
+                const data = await response.text();
+                console.log(data);
+
+                // Se for recarregar a página após o sucesso, descomente a linha abaixo:
+                // window.location.reload();
+
+                return true;
+
+            } catch (error) {
+                console.log('errorThrown: ' + error.message);
+                return false;
+            } finally {
+                estaDeletando = false; // Libera a trava após terminar tudo
+            }
+        }
+    </script>
+}
